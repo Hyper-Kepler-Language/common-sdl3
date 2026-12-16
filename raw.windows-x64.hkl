@@ -2,12 +2,14 @@
 // declares it. Written by `hklc bind`: do not change it, run the command again.
 // What programs use is the safe layer, lib.hkl, which is written by hand.
 //
-//   hklc bind ../sdl-src/SDL3-3.4.22/include/SDL3/SDL.h -I ../sdl-src/SDL3-3.4.22/include --name sdl3 --link SDL3 --check
+//   hklc bind c/include/SDL3/SDL.h -o . --target x86_64-pc-windows-msvc -I c/include --name sdl3 --check
 //
-// C compiler: clang version 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1)
+// C compiler: clang version 20.1.8
 // Target: x86_64-pc-windows-msvc. It is made for this target: the size of C's `long`,
 // whether `char` has a sign, the type of an enum and the layout of structs differ
-// between systems, so another one gets raw.hkl made for it (`--target`).
+// between systems. So it is raw.windows-x64.hkl, the file of the module `raw` that
+// `import raw;` takes when a program is built for windows-x64; another target gets a
+// file made for it (`--target`).
 
 // ----- types -----
 
@@ -4678,8 +4680,6 @@ public const uint64 sdl_iconv_e2big = 18446744073709551614;   // SDL_ICONV_E2BIG
 public const uint64 sdl_iconv_eilseq = 18446744073709551613;   // SDL_ICONV_EILSEQ
 public const uint64 sdl_iconv_einval = 18446744073709551612;   // SDL_ICONV_EINVAL
 public const int32 sdl_assert_level = 1;   // SDL_ASSERT_LEVEL
-public const str sdl_file = "hklc-1797431540485-38632-615120-bind.c";   // SDL_FILE
-public const str sdl_assert_file = "hklc-1797431540485-38632-615120-bind.c";   // SDL_ASSERT_FILE
 public const int32 sdl_line = 196;   // SDL_LINE
 public const int32 sdl_null_while_loop_condition = 0;   // SDL_NULL_WHILE_LOOP_CONDITION
 public const int32 sdl_lil_endian = 1234;   // SDL_LIL_ENDIAN
@@ -7201,3 +7201,6 @@ public extern "C" {
 //   SDL_INIT_EVERYTHING SDL_IsScreenSaverEnabled SDL_SetWindowDisplayMode
 //   SDL_WINDOW_ALLOW_HIGHDPI SDL_WINDOW_FULLSCREEN_DESKTOP SDL_WINDOW_INPUT_GRABBED
 //   SDL_WINDOW_SHOWN SDL_WINDOW_SKIP_TASKBAR
+//
+// Macros that name the file they are used in (`__FILE__`), which is no constant:
+//   SDL_FILE SDL_ASSERT_FILE
