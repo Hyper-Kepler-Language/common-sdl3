@@ -1,0 +1,14 @@
+build/
+*.exe
+*.pdb
+*.ilk
+*.lib
+*.exp
+*.dll
+*.so
+*.ll
+*.o
+*.obj
+hkl.lock
+# Made from a raw.SYSTEM-PROCESSOR.hkl to check against one system.
+raw.hkl

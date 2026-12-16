@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # A new release of hkl: the package is built with it.
+  repository_dispatch:
+    types: [release]
+
+env:
+  HEADER: c/include/SDL3/SDL.h
+  BIND_ARGS: "-I c/include --name sdl3"
+  EXAMPLE: examples/bounce
+  # run: build and run the example; check: only check it (the C library is not installed here)
+  EXAMPLE_MODE: check
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, system: windows-x64, triple: x86_64-pc-windows-msvc }
+          - { runner: ubuntu-24.04, system: linux-x64, triple: x86_64-linux-gnu }
+          - { runner: ubuntu-24.04-arm, system: linux-arm64, triple: aarch64-linux-gnu }
+    runs-on: ${{ matrix.runner }}
+    name: ${{ matrix.system }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install hkl (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          curl -fsSL https://hyper-kepler-language.github.io/install.sh | sh
+          echo "$HOME/.hkl/bin" >> "$GITHUB_PATH"
+
+      - name: Install hkl (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          irm https://hyper-kepler-language.github.io/install.ps1 | iex
+          Add-Content $env:GITHUB_PATH (Join-Path $env:LOCALAPPDATA 'hkl\bin')
+
+      - name: The raw layer of this system is what hklc bind makes
+        shell: bash
+        run: |
+          hklc bind "$HEADER" -o . --target ${{ matrix.triple }} $BIND_ARGS --check
+          # The version of clang in the head of the file may differ.
+          git diff --exit-code -I '^// C compiler:' -- 'raw.*.hkl'
+          new=$(git ls-files --others --exclude-standard -- 'raw.*.hkl')
+          if [ -n "$new" ]; then echo "::error::not in the repository: $new"; exit 1; fi
+
+      - name: Keep the raw layer that was made
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: raw-${{ matrix.system }}
+          path: raw.${{ matrix.system }}.hkl
+          if-no-files-found: ignore
+
+      - name: Check
+        shell: bash
+        run: hklc check lib.hkl
+
+      - name: The example
+        shell: bash
+        working-directory: ${{ env.EXAMPLE }}
+        run: hklc $EXAMPLE_MODE main.hkl

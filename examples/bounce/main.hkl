@@ -1,0 +1,65 @@
+// A square that bounces in a window. It ends after two seconds, on Escape, or when
+// the window is closed.
+
+import std::io;
+import std::string;
+import sdl3;
+
+void!SdlError run() {
+    Sdl sdl = new Sdl()?;
+    Window window = new Window(ref sdl, "hkl and SDL 3", 640, 480)?;
+    Renderer renderer = new Renderer(ref window)?;
+    (ref renderer).set_vsync(true)?;
+    println(ref format "SDL {version_text()}");
+
+    mut float32 x = 40.0;
+    mut float32 y = 60.0;
+    mut float32 step_x = 4.0;
+    mut float32 step_y = 3.0;
+    uint64 start = ticks();
+    mut bool running = true;
+    while running && ticks() - start < 2000 {
+        for (Event event in (ref sdl).events()) {
+            switch by event {
+                Event::Quit => { running = false; }
+                Event::KeyDown key => {
+                    if key.key == Key::Escape {
+                        running = false;
+                    }
+                }
+                Event::MouseButtonDown click => {
+                    println(ref format "click at {click.x}, {click.y}");
+                }
+                default => {}
+            }
+        }
+
+        (int32, int32) size = (ref window).size()?;
+        float32 width = size.0 as float32;
+        float32 height = size.1 as float32;
+        x += step_x;
+        y += step_y;
+        if x < 0.0 || x + 50.0 > width { step_x = -step_x; }
+        if y < 0.0 || y + 50.0 > height { step_y = -step_y; }
+
+        (ref renderer).set_draw_color(new Color(20, 24, 32, 255))?;
+        (ref renderer).clear()?;
+        (ref renderer).set_draw_color(new Color(240, 180, 40, 255))?;
+        (ref renderer).fill_rect(new Rect(copy x, copy y, 50.0, 50.0))?;
+        (ref renderer).set_draw_color(Color::white())?;
+        (ref renderer).draw_line(0.0, height - 1.0, copy width, height - 1.0)?;
+        (ref renderer).present()?;
+        delay(1);
+    }
+    return;
+}
+
+int main() {
+    switch by run() {
+        ok => { return 0; }
+        error failed => {
+            println(ref format "SDL failed: {failed.message}");
+            return 1;
+        }
+    }
+}

@@ -1,0 +1,418 @@
+// The package `sdl3`: the safe layer over SDL 3, what programs use.
+//
+// It is written by hand. The C declarations are in raw.hkl, which `hklc bind` made
+// from SDL.h; their calls need `unsafe`. Here an `Sdl` owns the library from
+// `SDL_Init` to `SDL_Quit`, and a `Window` and a `Renderer` own what SDL made for
+// them and refer to what they were made from, so nothing is used after SDL let go of
+// it. Events are values of hkl, and a failure is an `SdlError` with the text of
+// `SDL_GetError`.
+
+import std::container;
+import std::string;
+import std::sync;
+import raw;
+
+// ----- errors -----
+
+// What went wrong, as SDL says it.
+public type SdlError {
+    public String message;
+}
+
+// The text C gives, copied: the bytes up to the zero. SDL's texts are UTF-8; a byte
+// that is not becomes U+FFFD.
+private String text_of(copy ptr<uint8> start) {
+    if start == null<uint8> {
+        return new String("");
+    }
+    mut int length = 0;
+    unsafe {
+        while start[length] != 0 {
+            length += 1;
+        }
+    }
+    uint8[] bytes = unsafe { slice_of::<uint8>(copy start, copy length); };
+    return String::from_bytes_lossy(ref bytes);
+}
+
+// The failure SDL has just reported on this thread.
+private SdlError last_error() {
+    return new SdlError(text_of(unsafe { sdl_GetError(); }));
+}
+
+// For a call of C that says with `false` that it failed.
+private void!SdlError checked(copy bool done) {
+    if !done {
+        return last_error();
+    }
+    return;
+}
+
+// ----- the library -----
+
+// Whether an `Sdl` is alive. SDL is set up once for the whole process, and
+// `SDL_Quit` ends it for every thread, so there is one `Sdl` at a time.
+AtomicBool started = new AtomicBool(false);
+
+// SDL with its video and its events, from `new Sdl()` until it dies. Windows are
+// made with it and keep it alive. It stays on the thread that made it, which is the
+// main thread: SDL wants its video and its events there.
+public type Sdl {
+    // Keeps the value on its thread: a `ptr` is neither sent nor shared.
+    ptr<uint8> one_thread;
+}
+
+extend Sdl {
+    // Starts SDL. Fails while another `Sdl` is alive, or with what SDL says.
+    public Sdl!SdlError new() {
+        if !(ref started).replace(false, true) {
+            return new SdlError(new String("SDL is started already: there is one `Sdl` at a time"));
+        }
+        bool done = unsafe { sdl_Init(sdl_init_video | sdl_init_events); };
+        if !done {
+            SdlError failed = last_error();
+            unsafe { sdl_Quit(); }
+            (ref started).set(false);
+            return failed;
+        }
+        return Sdl { one_thread = null<uint8>; };
+    }
+
+    // The events that are waiting, one by one, for a `for` loop:
+    // `for (Event event in (ref sdl).events()) { ... }`. The loop ends when none is
+    // left.
+    public Events events(ref self) {
+        return Events { sdl = ref self; };
+    }
+}
+
+// What `events()` gives.
+public type Events {
+    ref Sdl sdl;
+}
+
+extend Events with Iterator<Event> {
+    Event? next(borrow self) {
+        mut SDL_Event event = new SDL_Event();
+        bool found = unsafe { sdl_PollEvent((borrow event) as ptr<SDL_Event>); };
+        if !found {
+            return none;
+        }
+        return event_of(ref event);
+    }
+}
+
+extend Sdl with Drop {
+    void drop(borrow self) {
+        unsafe { sdl_Quit(); }
+        (ref started).set(false);
+    }
+}
+
+// The version of the SDL library the program runs with: 3004022 for 3.4.22.
+public int32 version() {
+    return unsafe { sdl_GetVersion(); };
+}
+
+// The same as a text: "3.4.22".
+public String version_text() {
+    int32 number = version();
+    return format "{number / 1000000}.{number / 1000 % 1000}.{number % 1000}";
+}
+
+// ----- time -----
+
+// The milliseconds since SDL started.
+public uint64 ticks() {
+    return unsafe { sdl_GetTicks(); };
+}
+
+// Waits at least `milliseconds`.
+public void delay(copy uint32 milliseconds) {
+    unsafe { sdl_Delay(copy milliseconds); }
+}
+
+// ----- windows -----
+
+// A window on the screen, which the user can resize. It refers to the `Sdl` it was
+// made with, which therefore lives longer.
+public type Window {
+    ref Sdl sdl;
+    ptr<SDL_Window> handle;
+}
+
+extend Window {
+    // A window whose inside is `width` by `height` pixels.
+    public Window!SdlError new(ref Sdl sdl, ref str title, copy int32 width, copy int32 height) {
+        ptr<uint8> text = unsafe { hkl_c_string(ref title); };
+        ptr<SDL_Window> handle = unsafe { sdl_CreateWindow(copy text, copy width, copy height, sdl_window_resizable); };
+        unsafe { hkl_c_string_free(copy text); }
+        if handle == null<SDL_Window> {
+            return last_error();
+        }
+        return Window { sdl = ref sdl; handle = copy handle; };
+    }
+
+    // The title in the window's bar.
+    public String title(ref self) {
+        return text_of(unsafe { sdl_GetWindowTitle(copy self.handle); });
+    }
+
+    public void!SdlError set_title(ref self, ref str title) {
+        ptr<uint8> text = unsafe { hkl_c_string(ref title); };
+        bool done = unsafe { sdl_SetWindowTitle(copy self.handle, copy text); };
+        unsafe { hkl_c_string_free(copy text); }
+        return checked(copy done);
+    }
+
+    // The width and the height of the window's inside, in pixels.
+    public (int32, int32)!SdlError size(ref self) {
+        mut int32 width = 0;
+        mut int32 height = 0;
+        bool done = unsafe { sdl_GetWindowSize(copy self.handle, (borrow width) as ptr<int32>, (borrow height) as ptr<int32>); };
+        checked(copy done)?;
+        return (width, height);
+    }
+
+    public void!SdlError set_size(ref self, copy int32 width, copy int32 height) {
+        return checked(unsafe { sdl_SetWindowSize(copy self.handle, copy width, copy height); });
+    }
+
+    // The number SDL gives the window, which its events carry.
+    public uint32 id(ref self) {
+        return unsafe { sdl_GetWindowID(copy self.handle); };
+    }
+}
+
+extend Window with Drop {
+    void drop(borrow self) {
+        unsafe { sdl_DestroyWindow(copy self.handle); }
+    }
+}
+
+// ----- drawing -----
+
+// A color: red, green, blue, and how opaque it is, from 0 to 255.
+public type Color {
+    public uint8 red;
+    public uint8 green;
+    public uint8 blue;
+    public uint8 alpha;
+}
+
+extend Color with Zero {
+}
+
+extend Color {
+    // A color that is fully opaque.
+    public Color opaque(copy uint8 red, copy uint8 green, copy uint8 blue) {
+        return new Color(copy red, copy green, copy blue, 255);
+    }
+
+    public Color black() { return new Color(0, 0, 0, 255); }
+    public Color white() { return new Color(255, 255, 255, 255); }
+}
+
+// A rectangle: where its top left corner is, and its size, in pixels.
+public type Rect {
+    public float32 x;
+    public float32 y;
+    public float32 width;
+    public float32 height;
+}
+
+extend Rect with Zero {
+}
+
+private SDL_FRect rect_of(copy Rect rect) {
+    return SDL_FRect { x = copy rect.x; y = copy rect.y; w = copy rect.width; h = copy rect.height; };
+}
+
+// What draws into a window. It refers to the window, which therefore lives longer:
+// SDL destroys a renderer together with its window.
+public type Renderer {
+    ref Window window;
+    ptr<SDL_Renderer> handle;
+}
+
+extend Renderer {
+    // A renderer for `window`, of the kind SDL finds best there.
+    public Renderer!SdlError new(ref Window window) {
+        ptr<SDL_Renderer> handle = unsafe { sdl_CreateRenderer(copy window.handle, null<uint8>); };
+        if handle == null<SDL_Renderer> {
+            return last_error();
+        }
+        return Renderer { window = ref window; handle = copy handle; };
+    }
+
+    // When `on`, `present` waits for the screen, which keeps a loop at the speed of
+    // the screen.
+    public void!SdlError set_vsync(ref self, copy bool on) {
+        int32 interval = if on { 1; } else { 0; };
+        return checked(unsafe { sdl_SetRenderVSync(copy self.handle, copy interval); });
+    }
+
+    // The color that `clear` and the shapes are drawn with.
+    public void!SdlError set_draw_color(ref self, copy Color color) {
+        return checked(unsafe { sdl_SetRenderDrawColor(copy self.handle, copy color.red, copy color.green, copy color.blue, copy color.alpha); });
+    }
+
+    // Fills the whole window with the draw color.
+    public void!SdlError clear(ref self) {
+        return checked(unsafe { sdl_RenderClear(copy self.handle); });
+    }
+
+    public void!SdlError fill_rect(ref self, copy Rect rect) {
+        mut SDL_FRect area = rect_of(copy rect);
+        return checked(unsafe { sdl_RenderFillRect(copy self.handle, (borrow area) as ptr<SDL_FRect>); });
+    }
+
+    // The outline of `rect`.
+    public void!SdlError draw_rect(ref self, copy Rect rect) {
+        mut SDL_FRect area = rect_of(copy rect);
+        return checked(unsafe { sdl_RenderRect(copy self.handle, (borrow area) as ptr<SDL_FRect>); });
+    }
+
+    public void!SdlError draw_line(ref self, copy float32 x1, copy float32 y1, copy float32 x2, copy float32 y2) {
+        return checked(unsafe { sdl_RenderLine(copy self.handle, copy x1, copy y1, copy x2, copy y2); });
+    }
+
+    public void!SdlError draw_point(ref self, copy float32 x, copy float32 y) {
+        return checked(unsafe { sdl_RenderPoint(copy self.handle, copy x, copy y); });
+    }
+
+    // Shows what was drawn since the last `present`.
+    public void!SdlError present(ref self) {
+        return checked(unsafe { sdl_RenderPresent(copy self.handle); });
+    }
+}
+
+extend Renderer with Drop {
+    void drop(borrow self) {
+        unsafe { sdl_DestroyRenderer(copy self.handle); }
+    }
+}
+
+// ----- events -----
+
+// A key, by what it means in the keyboard's layout (SDL's keycode). A letter or a
+// digit is its character, in small letters: `Key::A` is 'a'. A key that is not
+// named here is a `Key` too, equal to none of these, and `as uint32` gives its
+// number.
+public enum Key: uint32 {
+    Unknown = 0,
+    Backspace = 8,
+    Tab = 9,
+    Return = 13,
+    Escape = 27,
+    Space = 32,
+    Digit0 = 48, Digit1, Digit2, Digit3, Digit4, Digit5, Digit6, Digit7, Digit8, Digit9,
+    A = 97, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
+    Delete = 127,
+    F1 = 1073741882, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12,
+    Insert = 1073741897,
+    Home = 1073741898,
+    PageUp = 1073741899,
+    End = 1073741901,
+    PageDown = 1073741902,
+    Right = 1073741903,
+    Left = 1073741904,
+    Down = 1073741905,
+    Up = 1073741906,
+    LeftControl = 1073742048,
+    LeftShift = 1073742049,
+    LeftAlt = 1073742050,
+    RightControl = 1073742052,
+    RightShift = 1073742053,
+    RightAlt = 1073742054,
+}
+
+// A button of the mouse. One that is not named here is a `MouseButton` too, equal
+// to none of these.
+public enum MouseButton: uint8 {
+    Left = 1,
+    Middle = 2,
+    Right = 3,
+    Back = 4,
+    Forward = 5,
+}
+
+// A key pressed or let go.
+public type KeyEvent {
+    public Key key;
+    // Whether the key is held and this is the system repeating it.
+    public bool repeat;
+    // The `id` of the window that has the keyboard.
+    public uint32 window;
+}
+
+// The mouse moved to `x`, `y`, by `delta_x`, `delta_y`.
+public type MotionEvent {
+    public float32 x;
+    public float32 y;
+    public float32 delta_x;
+    public float32 delta_y;
+    public uint32 window;
+}
+
+// A button of the mouse pressed or let go at `x`, `y`.
+public type ButtonEvent {
+    public MouseButton button;
+    public float32 x;
+    public float32 y;
+    // 1 for a click, 2 for a double click, and so on.
+    public uint8 clicks;
+    public uint32 window;
+}
+
+public enum Event {
+    // The program is asked to end: its last window was closed, or the system asks.
+    Quit,
+    KeyEvent KeyDown,
+    KeyEvent KeyUp,
+    MotionEvent MouseMotion,
+    ButtonEvent MouseButtonDown,
+    ButtonEvent MouseButtonUp,
+    // Another event of SDL, with its number (an `SDL_EventType`).
+    uint32 Other,
+}
+
+private Event event_of(ref SDL_Event event) {
+    uint32 kind = (ref event).as_type();
+    if kind == sdl_event_quit as uint32 {
+        return Event::Quit;
+    }
+    if kind == sdl_event_key_down as uint32 || kind == sdl_event_key_up as uint32 {
+        // SDL wrote an `SDL_KeyboardEvent`, whose `bool`s are 0 or 1.
+        SDL_KeyboardEvent key = unsafe { (ref event).as_key(); };
+        KeyEvent made = KeyEvent { key = key_of(copy key.key); repeat = copy key.repeat; window = copy key.windowID; };
+        if kind == sdl_event_key_down as uint32 {
+            return Event::KeyDown(copy made);
+        }
+        return Event::KeyUp(copy made);
+    }
+    if kind == sdl_event_mouse_motion as uint32 {
+        SDL_MouseMotionEvent motion = (ref event).as_motion();
+        return Event::MouseMotion(MotionEvent { x = copy motion.x; y = copy motion.y; delta_x = copy motion.xrel; delta_y = copy motion.yrel; window = copy motion.windowID; });
+    }
+    if kind == sdl_event_mouse_button_down as uint32 || kind == sdl_event_mouse_button_up as uint32 {
+        // SDL wrote an `SDL_MouseButtonEvent`, whose `bool` is 0 or 1.
+        SDL_MouseButtonEvent button = unsafe { (ref event).as_button(); };
+        ButtonEvent made = ButtonEvent { button = button_of(copy button.button); x = copy button.x; y = copy button.y; clicks = copy button.clicks; window = copy button.windowID; };
+        if kind == sdl_event_mouse_button_down as uint32 {
+            return Event::MouseButtonDown(copy made);
+        }
+        return Event::MouseButtonUp(copy made);
+    }
+    return Event::Other(copy kind);
+}
+
+// The `Key` with the number `code`, also when no variant has it: an enum with numbers
+// holds any number of its type.
+private Key key_of(copy uint32 code) {
+    return unsafe { copy ((ref code) as ptr<Key>)[0]; };
+}
+
+private MouseButton button_of(copy uint8 code) {
+    return unsafe { copy ((ref code) as ptr<MouseButton>)[0]; };
+}

@@ -1,0 +1,6 @@
+[package]
+name = "sdl3"
+version = "0.1.0"
+
+[link]
+libraries = ["SDL3"]
