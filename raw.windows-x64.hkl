@@ -6,10 +6,10 @@
 //
 // C compiler: clang version 20.1.8
 // Target: x86_64-pc-windows-msvc. It is made for this target: the size of C's `long`,
-// whether `char` has a sign, the type of an enum and the layout of structs differ
-// between systems. So it is raw.windows-x64.hkl, the file of the module `raw` that
-// `import raw;` takes when a program is built for windows-x64; another target gets a
-// file made for it (`--target`).
+// whether `char` has a sign and the layout of structs differ between systems. So it is
+// raw.windows-x64.hkl, the file of the module `raw` that `import raw;` takes when a
+// program is built for windows-x64; another target gets a file made for it
+// (`--target`).
 
 // ----- types -----
 

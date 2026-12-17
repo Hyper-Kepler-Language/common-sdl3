@@ -6,10 +6,9 @@
 //
 // C compiler: Ubuntu clang version 18.1.3 (1ubuntu1)
 // Target: x86_64-unknown-linux-gnu. It is made for this target: the size of C's `long`,
-// whether `char` has a sign, the type of an enum and the layout of structs differ
-// between systems. So it is raw.linux-x64.hkl, the file of the module `raw` that
-// `import raw;` takes when a program is built for linux-x64; another target gets a file
-// made for it (`--target`).
+// whether `char` has a sign and the layout of structs differ between systems. So it is
+// raw.linux-x64.hkl, the file of the module `raw` that `import raw;` takes when a
+// program is built for linux-x64; another target gets a file made for it (`--target`).
 
 // ----- types -----
 
@@ -2638,197 +2637,367 @@ public type SDL_TrayMenu {
 public type SDL_TrayEntry {
 }
 
-public type SDL_DUMMY_ENUM = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_DUMMY_ENUM = int32;
 
-public type SDL_AssertState = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_AssertState = int32;
 
-public type SDL_AsyncIOTaskType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_AsyncIOTaskType = int32;
 
-public type SDL_AsyncIOResult = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_AsyncIOResult = int32;
 
-public type SDL_PropertyType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_PropertyType = int32;
 
-public type SDL_ThreadPriority = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_ThreadPriority = int32;
 
-public type SDL_ThreadState = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_ThreadState = int32;
 
-public type SDL_InitStatus = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_InitStatus = int32;
 
-public type SDL_IOStatus = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_IOStatus = int32;
 
-public type SDL_IOWhence = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_IOWhence = int32;
 
-public type SDL_AudioFormat = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_AudioFormat = int32;
 
-public type SDL_BlendOperation = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_BlendOperation = int32;
 
-public type SDL_BlendFactor = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_BlendFactor = int32;
 
-public type SDL_PixelType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_PixelType = int32;
 
-public type SDL_BitmapOrder = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_BitmapOrder = int32;
 
-public type SDL_PackedOrder = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_PackedOrder = int32;
 
-public type SDL_ArrayOrder = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_ArrayOrder = int32;
 
-public type SDL_PackedLayout = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_PackedLayout = int32;
 
-public type SDL_PixelFormat = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_PixelFormat = int32;
 
-public type SDL_ColorType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_ColorType = int32;
 
-public type SDL_ColorRange = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_ColorRange = int32;
 
-public type SDL_ColorPrimaries = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_ColorPrimaries = int32;
 
-public type SDL_TransferCharacteristics = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_TransferCharacteristics = int32;
 
-public type SDL_MatrixCoefficients = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_MatrixCoefficients = int32;
 
-public type SDL_ChromaLocation = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_ChromaLocation = int32;
 
-public type SDL_Colorspace = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_Colorspace = int32;
 
 public type SDL_ScaleMode = int32;
 
-public type SDL_FlipMode = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_FlipMode = int32;
 
-public type SDL_CameraPosition = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_CameraPosition = int32;
 
 public type SDL_CameraPermissionState = int32;
 
-public type SDL_SystemTheme = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_SystemTheme = int32;
 
-public type SDL_DisplayOrientation = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_DisplayOrientation = int32;
 
-public type SDL_FlashOperation = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_FlashOperation = int32;
 
 public type SDL_ProgressState = int32;
 
-public type SDL_GLAttr = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GLAttr = int32;
 
-public type SDL_HitTestResult = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_HitTestResult = int32;
 
-public type SDL_FileDialogType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_FileDialogType = int32;
 
 public type SDL_PowerState = int32;
 
 public type SDL_SensorType = int32;
 
-public type SDL_JoystickType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_JoystickType = int32;
 
 public type SDL_JoystickConnectionState = int32;
 
-public type SDL_GamepadType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GamepadType = int32;
 
 public type SDL_GamepadButton = int32;
 
-public type SDL_GamepadButtonLabel = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GamepadButtonLabel = int32;
 
 public type SDL_GamepadAxis = int32;
 
-public type SDL_GamepadBindingType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GamepadBindingType = int32;
 
-public type SDL_Scancode = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_Scancode = int32;
 
-public type SDL_TextInputType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_TextInputType = int32;
 
-public type SDL_Capitalization = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_Capitalization = int32;
 
-public type SDL_SystemCursor = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_SystemCursor = int32;
 
-public type SDL_MouseWheelDirection = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_MouseWheelDirection = int32;
 
 public type SDL_TouchDeviceType = int32;
 
-public type SDL_PenAxis = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_PenAxis = int32;
 
 public type SDL_PenDeviceType = int32;
 
-public type SDL_EventType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_EventType = int32;
 
-public type SDL_EventAction = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_EventAction = int32;
 
-public type SDL_Folder = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_Folder = int32;
 
-public type SDL_PathType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_PathType = int32;
 
-public type SDL_EnumerationResult = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_EnumerationResult = int32;
 
-public type SDL_GPUPrimitiveType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUPrimitiveType = int32;
 
-public type SDL_GPULoadOp = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPULoadOp = int32;
 
-public type SDL_GPUStoreOp = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUStoreOp = int32;
 
-public type SDL_GPUIndexElementSize = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUIndexElementSize = int32;
 
-public type SDL_GPUTextureFormat = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUTextureFormat = int32;
 
-public type SDL_GPUTextureType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUTextureType = int32;
 
-public type SDL_GPUSampleCount = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUSampleCount = int32;
 
-public type SDL_GPUCubeMapFace = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUCubeMapFace = int32;
 
-public type SDL_GPUTransferBufferUsage = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUTransferBufferUsage = int32;
 
-public type SDL_GPUShaderStage = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUShaderStage = int32;
 
-public type SDL_GPUVertexElementFormat = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUVertexElementFormat = int32;
 
-public type SDL_GPUVertexInputRate = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUVertexInputRate = int32;
 
-public type SDL_GPUFillMode = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUFillMode = int32;
 
-public type SDL_GPUCullMode = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUCullMode = int32;
 
-public type SDL_GPUFrontFace = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUFrontFace = int32;
 
-public type SDL_GPUCompareOp = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUCompareOp = int32;
 
-public type SDL_GPUStencilOp = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUStencilOp = int32;
 
-public type SDL_GPUBlendOp = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUBlendOp = int32;
 
-public type SDL_GPUBlendFactor = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUBlendFactor = int32;
 
-public type SDL_GPUFilter = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUFilter = int32;
 
-public type SDL_GPUSamplerMipmapMode = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUSamplerMipmapMode = int32;
 
-public type SDL_GPUSamplerAddressMode = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUSamplerAddressMode = int32;
 
-public type SDL_GPUPresentMode = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUPresentMode = int32;
 
-public type SDL_GPUSwapchainComposition = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_GPUSwapchainComposition = int32;
 
-public type SDL_hid_bus_type = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_hid_bus_type = int32;
 
-public type SDL_HintPriority = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_HintPriority = int32;
 
-public type SDL_AppResult = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_AppResult = int32;
 
-public type SDL_LogCategory = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_LogCategory = int32;
 
-public type SDL_LogPriority = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_LogPriority = int32;
 
-public type SDL_MessageBoxColorType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_MessageBoxColorType = int32;
 
-public type SDL_ProcessIO = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_ProcessIO = int32;
 
-public type SDL_TextureAccess = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_TextureAccess = int32;
 
 public type SDL_TextureAddressMode = int32;
 
-public type SDL_RendererLogicalPresentation = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_RendererLogicalPresentation = int32;
 
-public type SDL_Sandbox = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_Sandbox = int32;
 
-public type SDL_DateFormat = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_DateFormat = int32;
 
-public type SDL_TimeFormat = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type SDL_TimeFormat = int32;
 
 public type Sint8 = int8;
 
